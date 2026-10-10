@@ -19,5 +19,10 @@ namespace CoreMeld.UI.Desktop.Views
         {
             InitializeComponent();
         }
+
+        private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+
+        }
     }
 }
