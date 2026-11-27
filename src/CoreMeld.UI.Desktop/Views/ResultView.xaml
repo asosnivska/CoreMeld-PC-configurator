@@ -5,7 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
              Background="#EEFAFF"
-             d:DesignHeight="900" d:DesignWidth="1440">
+             d:DesignHeight="900" d:DesignWidth="1440"
+             PreviewMouseDown="OnPreviewMouseDown">
+
 
     <UserControl.Resources>
         <Style x:Key="CategoryDot" TargetType="Ellipse">
@@ -56,10 +58,10 @@
             <Setter Property="Foreground" Value="Black"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="MaxHeight" Value="42"/>
             <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
             <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
         </Style>
 
         <Style x:Key="BarSegment" TargetType="Button">
@@ -71,12 +73,21 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Fill" Background="{TemplateBinding Background}"
-                                CornerRadius="{Binding CornerRadius}"/>
+                        <Grid>
+                            <Border x:Name="Fill" Background="{TemplateBinding Background}"
+                                    CornerRadius="{Binding CornerRadius}"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Fill" Property="Opacity" Value="0.8"/>
                             </Trigger>
+                            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                <Setter TargetName="Fill" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#555555" BlurRadius="8" ShadowDepth="0" Opacity="0.7"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -87,6 +98,8 @@
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Tag" Value="PartRow"/>
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnRowPreviewMouseDown"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                     <Setter Property="Background" Value="#DDF1FA"/>
@@ -123,9 +136,19 @@
                                     <StackPanel Orientation="Horizontal"/>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                            <Setter Property="Panel.ZIndex" Value="1"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Button Style="{StaticResource BarSegment}"
+                                        Tag="BarSegment"
                                         Width="{Binding Width}"
                                         Background="{Binding Color}"
                                         ToolTip="{Binding ToolTipText}"
@@ -148,11 +171,12 @@
                                     <DockPanel Height="72">
                                         <Ellipse Fill="{Binding Color}" Style="{StaticResource CategoryDot}"/>
                                         <TextBox Text="{Binding CategoryName, Mode=OneWay}" ToolTip="{Binding Hint}"
-                                             ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="15000"
+                                             ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="15000"
                                              Style="{StaticResource CategoryName}"/>
 
                                         <TextBox Text="{Binding PriceText, Mode=OneWay}" Style="{StaticResource PriceText}"/>
                                         <Button Style="{StaticResource RefreshButton}" ToolTip="Замінити деталь"
+                                            ToolTipService.InitialShowDelay="0"
                                             Command="{Binding DataContext.ReplaceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding Category}"/>
                                         <TextBox Text="{Binding Name, Mode=OneWay}" Style="{StaticResource ComponentName}"/>
@@ -163,7 +187,16 @@
                     </ItemsControl>
 
                     <Button Content="Скопіювати конфігурацію" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding CopyCommand}"
                         FontSize="16" Padding="44,12" HorizontalAlignment="Center"/>
+
+                    <Grid Height="40" Margin="0,12,0,0">
+                        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="16,8" CornerRadius="8"
+                                Background="#DDF1FA"
+                                Visibility="{Binding IsCopyNotificationVisible, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding CopyNotificationText}" Foreground="#5B8FA8" FontWeight="SemiBold"/>
+                        </Border>
+                    </Grid>
 
                 </StackPanel>
             </Border>
