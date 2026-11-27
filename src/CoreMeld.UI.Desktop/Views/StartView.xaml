@@ -88,27 +88,28 @@
                 <StackPanel>
 
                     <TextBox Text="Створіть свій ідеальний ПК" Style="{StaticResource SelectablePageTitle}"/>
-                    <TextBox Text="Заповніть усі дані, щоб конфігурація була збалансована відносно ваших потреб і бюджету"
+                    <TextBox Text="Вкажіть бюджет і для чого потрібен ПК. Ми підберемо сумісні деталі в межах вашої суми"
                        Style="{StaticResource SelectableText}"
                        Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center"
                        TextAlignment="Center" Margin="0,12,0,0"/>
 
                     <Grid Width="220" Margin="0,18,0,0">
-                        <Border Background="White" CornerRadius="5" BorderThickness="1">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#AEAEAE" BlurRadius="4" ShadowDepth="2" Direction="270" Opacity="1"/>
-                            </Border.Effect>
+                        <Border CornerRadius="10" BorderThickness="1.5">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                    <Setter Property="Background" Value="White"/>
+                                    <Setter Property="BorderBrush" Value="#C9DDE6"/>
                                     <Style.Triggers>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                            <Setter Property="BorderBrush" Value="#5B8FA8"/>
+                                        </Trigger>
                                         <DataTrigger Binding="{Binding HasBudgetError}" Value="True">
                                             <Setter Property="BorderBrush" Value="#C0392B"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBox x:Name="BudgetBox" Height="38"
+                            <TextBox x:Name="BudgetBox" Height="42"
                  Text="{Binding BudgetText, UpdateSourceTrigger=PropertyChanged}"
                  Background="Transparent" Foreground="{StaticResource NavyBrush}" CaretBrush="{StaticResource NavyBrush}"                 BorderThickness="0" FontWeight="SemiBold"
                  Padding="12,0,50,0" VerticalContentAlignment="Center"/>
