@@ -137,7 +137,7 @@ public class ConfiguratorEngineIntegrationTests
     {
         var engine = CreateEngine();
 
-        await Assert.ThrowsAsync<ArgumentException>(() => engine.GenerateBuildAsync(Request(0m)));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => engine.GenerateBuildAsync(Request(0m)));
     }
 
     [Fact]
