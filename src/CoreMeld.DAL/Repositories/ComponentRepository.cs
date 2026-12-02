@@ -94,6 +94,8 @@ public class ComponentRepository : IComponentRepository
         int? categoryId = null,
         int? limit = null)
     {
+        RepositoryQueryHelper.ValidateCommonFilters(minPrice, maxPrice, limit);
+
         var components = new List<Component>();
 
         await using var connection = _dbManager.CreateConnection();
