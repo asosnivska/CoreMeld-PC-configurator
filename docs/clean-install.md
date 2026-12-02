@@ -1,7 +1,8 @@
 # Clean install check (#81)
 
-Checked on 2026-11-26: a fresh clone into an empty folder, a new empty
-PostgreSQL 17 database, .NET SDK 10.0.402, Windows 10.
+Checked on 2026-11-26 and again on 2026-12-02 after merging develop (PR #83):
+a fresh clone into an empty folder, a new empty PostgreSQL 17 database,
+.NET SDK 10.0.402, Windows 10.
 
 ## Steps
 
@@ -17,12 +18,13 @@ PostgreSQL 17 database, .NET SDK 10.0.402, Windows 10.
 
 | Check | Result |
 |-------|--------|
-| All 8 SQL scripts run on an empty DB with `ON_ERROR_STOP=1` | OK |
+| All 8 SQL scripts run on an empty DB with `ON_ERROR_STOP=1`, also with `PGCLIENTENCODING=WIN1251` | OK |
 | Scripts run a second time on the same DB | OK, no duplicates |
-| Build from the fresh clone | OK, 0 errors |
-| Tests | OK, 259 passed |
-| `GenerateBuildAsync` on the fresh DB (HomeFullHd 35k, GamingFullHd 45k, Gaming2K 80k) | OK, compatible builds |
-| `GenerateBuildAsync` Office 25k | Rejected as expected: minimum is 26 155 UAH |
+| Build from the fresh clone (Debug and Release, as in CI) | OK, 0 errors |
+| Tests | OK, 288 passed |
+| `GenerateBuildAsync` on the fresh DB (Office 25k and 40k, HomeFullHd 35k, GamingFullHd 45k, Gaming2K 80k) | OK, compatible builds |
+| `GenerateBuildAsync` with budget 0.5 UAH | Rejected by validation |
+| `ComponentRepository.GetFilteredAsync(minPrice: 5000, maxPrice: 1000)` | Rejected by validation |
 | `src/.env` after setup | Ignored by git (`*.env` in `.gitignore`) |
 | Secrets in tracked files and in git history | None: only `.env.example` with placeholders |
 
