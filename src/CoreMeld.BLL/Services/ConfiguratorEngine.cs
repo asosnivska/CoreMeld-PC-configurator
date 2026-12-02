@@ -61,10 +61,6 @@ public class ConfiguratorEngine:IConfiguratorEngine
     {
         ArgumentNullException.ThrowIfNull(request);
         BuildRequestValidator.Validate(request);
-        if (request.Budget <= 0)
-        {
-            throw new ArgumentException("Бюджет має бути більшим за 0.", nameof(request));
-        }
 
         var categories = ResolveCategories(request);
 

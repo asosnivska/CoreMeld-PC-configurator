@@ -50,6 +50,25 @@ public class BuildRequestValidatorTests
         Assert.Null(exception);
     }
 
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(0)]
+    [InlineData(-100)]
+    public void Validate_BudgetBelowMin_Throws(double budget)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => BuildRequestValidator.Validate(Request(budget: (decimal)budget)));
+    }
+
+    [Fact]
+    public void Validate_BudgetAtMin_DoesNotThrow()
+    {
+        var exception = Record.Exception(
+            () => BuildRequestValidator.Validate(Request(budget: BuildRequestLimits.MinBudget)));
+
+        Assert.Null(exception);
+    }
+
     [Fact]
     public void Validate_BudgetAboveMax_Throws()
     {

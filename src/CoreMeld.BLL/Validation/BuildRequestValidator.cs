@@ -1,3 +1,4 @@
+using System.Globalization;
 using CoreMeld.BLL.DTO;
 
 namespace CoreMeld.BLL.Validation;
@@ -8,14 +9,22 @@ namespace CoreMeld.BLL.Validation;
 /// </summary>
 public static class BuildRequestValidator
 {
+    private static readonly CultureInfo Ua = new("uk-UA");
+
     public static void Validate(BuildRequestDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        if (request.Budget < BuildRequestLimits.MinBudget)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request), request.Budget,
+                $"Бюджет має бути не меншим за {BuildRequestLimits.MinBudget.ToString("N0", Ua)} грн.");
+        }
+
         if (request.Budget > BuildRequestLimits.MaxBudget)
         {
             throw new ArgumentOutOfRangeException(nameof(request), request.Budget,
-                $"Бюджет не може перевищувати {BuildRequestLimits.MaxBudget:N0} грн.");
+                $"Бюджет не може перевищувати {BuildRequestLimits.MaxBudget.ToString("N0", Ua)} грн.");
         }
 
         if (request.Category is { } category && !Enum.IsDefined(category))
