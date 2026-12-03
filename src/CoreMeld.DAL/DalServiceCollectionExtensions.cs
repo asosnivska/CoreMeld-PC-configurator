@@ -47,6 +47,7 @@ public static class DalServiceCollectionExtensions
         services.AddScoped<ICpuCoolerRepository, CpuCoolerRepository>();
         services.AddScoped<IPCCaseRepository, PCCaseRepository>();
         services.AddScoped<IPowerSupplyRepository, PowerSupplyRepository>();
+        services.AddSingleton<ILogRepository, LogRepository>();
         return services;
     }
 }

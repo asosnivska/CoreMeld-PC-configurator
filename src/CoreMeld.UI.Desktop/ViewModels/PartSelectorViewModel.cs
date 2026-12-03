@@ -1,16 +1,19 @@
-﻿using System.Diagnostics;
-using System.Globalization;
+﻿using System.Globalization;
 using CoreMeld.BLL.DTO;
+using CoreMeld.BLL.Logging;
 using CoreMeld.BLL.Services;
 using CoreMeld.Domain.Enums;
 using CoreMeld.Domain.Interfaces.Repositories;
 using CoreMeld.Domain.Models;
 using CoreMeld.UI.Desktop.Commands;
+using Microsoft.Extensions.Logging;
 
 namespace CoreMeld.UI.Desktop.ViewModels;
 
 public class PartSelectorViewModel : ViewModelBase
 {
+    private static ILogger Logger => AppLog.For<PartSelectorViewModel>();
+
     private readonly IConfiguratorEngine _engine;
     private readonly IComponentRepository _components;
     private readonly PCBuildDto _build;
@@ -74,6 +77,7 @@ public class PartSelectorViewModel : ViewModelBase
             },
             parameter => !IsLoading && parameter is PartItemViewModel { IsCurrent: false });
 
+        UserActions.Record($"Відкрито вибір деталі: {category}");
         _ = LoadAsync();
     }
 
@@ -196,6 +200,8 @@ public class PartSelectorViewModel : ViewModelBase
     {
         var version = ++_loadVersion;
         var search = SearchText.Trim();
+        if (search.Length > 0)
+            UserActions.Record($"Пошук деталі в категорії {_category}");
 
         IsLoading = true;
         ErrorMessage = null;
@@ -229,9 +235,9 @@ public class PartSelectorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Debug.WriteLine(ex);
+            Logger.LogError(ex, "Part list loading failed for {Category}", _category);
             if (version == _loadVersion)
-                ErrorMessage = "Не вдалося завантажити список деталей";
+                ErrorMessage = ErrorMessages.For(ex, "Не вдалося завантажити список деталей");
         }
         finally
         {
@@ -398,6 +404,7 @@ public class PartSelectorViewModel : ViewModelBase
         if (warning is not null && !_confirmOverBudget(warning))
             return;
 
+        UserActions.Record($"Заміна деталі: {_category}, id={item.Component.Id}");
         ErrorMessage = null;
         IsLoading = true;
 
@@ -408,8 +415,8 @@ public class PartSelectorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Debug.WriteLine(ex);
-            ErrorMessage = "Не вдалося замінити деталь. Спробуйте іншу";
+            Logger.LogError(ex, "Part replacement failed for {Category}", _category);
+            ErrorMessage = ErrorMessages.For(ex, "Не вдалося замінити деталь. Спробуйте іншу");
             IsLoading = false;
         }
     }
