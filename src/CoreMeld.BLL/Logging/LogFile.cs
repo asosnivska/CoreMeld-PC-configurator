@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using CoreMeld.Domain.Models;
@@ -14,39 +15,54 @@ public class LogFile
 
     private readonly string _path;
     private readonly long _maxBytes;
-    private readonly Lock _sync = new();
+    private readonly Mutex _mutex;
 
     public LogFile(string path, long maxBytes = DefaultMaxBytes)
     {
         _path = path;
         _maxBytes = maxBytes;
+
+        // Named by the file path: all copies of the application share one lock.
+        var key = Encoding.UTF8.GetBytes(Path.GetFullPath(path).ToUpperInvariant());
+        _mutex = new Mutex(false, "CoreMeld.Log." + Convert.ToHexString(SHA256.HashData(key)));
     }
 
-    public void Append(LogEntry entry)
+    public void Append(LogEntry entry) => Locked(() =>
     {
-        lock (_sync)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
-            File.AppendAllText(_path, JsonSerializer.Serialize(entry) + "\n", Encoding.UTF8);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
+        File.AppendAllText(_path, JsonSerializer.Serialize(entry) + "\n", Encoding.UTF8);
 
-            if (new FileInfo(_path).Length > _maxBytes)
-                DropOldest();
+        if (new FileInfo(_path).Length > _maxBytes)
+            DropOldest();
+        return true;
+    });
+
+    public IReadOnlyList<LogEntry> Read(int count) => Locked(() => ReadAll().Take(count).ToList());
+
+    public void Remove(IReadOnlyCollection<Guid> ids) => Locked(() =>
+    {
+        Rewrite(ReadAll().Where(e => !ids.Contains(e.Id)).Select(e => JsonSerializer.Serialize(e)));
+        return true;
+    });
+
+    private T Locked<T>(Func<T> action)
+    {
+        try
+        {
+            _mutex.WaitOne();
         }
-    }
-
-    public IReadOnlyList<LogEntry> Read(int count)
-    {
-        lock (_sync)
+        catch (AbandonedMutexException)
         {
-            return ReadAll().Take(count).ToList();
+            // Another copy was closed while writing: the lock is ours now.
         }
-    }
 
-    public void Remove(IReadOnlyCollection<Guid> ids)
-    {
-        lock (_sync)
+        try
         {
-            Rewrite(ReadAll().Where(e => !ids.Contains(e.Id)).Select(e => JsonSerializer.Serialize(e)));
+            return action();
+        }
+        finally
+        {
+            _mutex.ReleaseMutex();
         }
     }
 

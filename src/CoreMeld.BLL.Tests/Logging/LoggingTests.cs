@@ -58,6 +58,17 @@ public sealed class LoggingTests : IDisposable
     }
 
     [Fact]
+    public void LogFile_TwoInstancesOnOneFile_DoNotLoseEntries()
+    {
+        var first = new LogFile(FilePath);
+        var second = new LogFile(FilePath);
+
+        Parallel.For(0, 200, i => (i % 2 == 0 ? first : second).Append(Entry(i.ToString())));
+
+        Assert.Equal(200, first.Read(1000).Count);
+    }
+
+    [Fact]
     public void LogFile_OverLimit_DropsOldestAndStaysUnderLimit()
     {
         var file = new LogFile(FilePath, maxBytes: 4000);
