@@ -22,6 +22,19 @@ public class ComponentDtoMapperTests
         { new PowerSupply(), ComponentCategory.PowerSupply }
     };
 
+    [Theory]
+    [InlineData("file:///C:/Windows/System32/calc.exe")]
+    [InlineData(@"C:\Windows\System32\calc.exe")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("example.com/part")]
+    [InlineData("")]
+    public void ToDto_ProductUrlIsNotWebAddress_IsDropped(string url)
+    {
+        var dto = ComponentDtoMapper.ToDto(new Cpu { Id = 1, ProductUrl = url });
+
+        Assert.Null(dto.ProductUrl);
+    }
+
     [Fact]
     public void ToDto_PriceRangeAndProductUrl_AreCopied()
     {

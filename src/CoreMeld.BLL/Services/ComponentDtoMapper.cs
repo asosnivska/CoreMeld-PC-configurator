@@ -41,8 +41,16 @@ public static class ComponentDtoMapper
             all,
             component.PriceMin,
             component.PriceMax,
-            string.IsNullOrWhiteSpace(component.ProductUrl) ? null : component.ProductUrl);
+            WebLinkOrNull(component.ProductUrl));
     }
+
+    // The link comes from a parsed third-party site and the UI opens it with the shell,
+    // so anything but a web address (a file path, another protocol) is dropped.
+    private static string? WebLinkOrNull(string? url)
+        => Uri.TryCreate(url, UriKind.Absolute, out var uri)
+           && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? uri.AbsoluteUri
+            : null;
 
     private static IReadOnlyList<CharacteristicDto> CpuCharacteristics(Cpu cpu)
     {
