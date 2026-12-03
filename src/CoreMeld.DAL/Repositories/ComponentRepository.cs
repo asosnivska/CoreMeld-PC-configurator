@@ -22,7 +22,7 @@ public class ComponentRepository : IComponentRepository
         await using var connection = _dbManager.CreateConnection();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("SELECT id, name, price, brand, color, image_url, category_id FROM components ORDER BY id ASC", connection);
+        await using var command = new NpgsqlCommand("SELECT id, name, price, brand, color, image_url, category_id, price_min, price_max, product_url FROM components ORDER BY id ASC", connection);
         await using var reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
@@ -40,7 +40,7 @@ public class ComponentRepository : IComponentRepository
         await using var connection = _dbManager.CreateConnection();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("SELECT id, name, price, brand, color, image_url, category_id FROM components WHERE id = @id", connection);
+        await using var command = new NpgsqlCommand("SELECT id, name, price, brand, color, image_url, category_id, price_min, price_max, product_url FROM components WHERE id = @id", connection);
         command.Parameters.AddWithValue("id", id);
 
         await using var reader = await command.ExecuteReaderAsync();
@@ -65,7 +65,7 @@ public class ComponentRepository : IComponentRepository
         await using var connection = _dbManager.CreateConnection();
         await connection.OpenAsync();
 
-        await using var command = new NpgsqlCommand("SELECT id, name, price, brand, color, image_url, category_id FROM components WHERE category_id = @categoryId ORDER BY id ASC", connection);
+        await using var command = new NpgsqlCommand("SELECT id, name, price, brand, color, image_url, category_id, price_min, price_max, product_url FROM components WHERE category_id = @categoryId ORDER BY id ASC", connection);
         command.Parameters.AddWithValue("categoryId", categoryId);
 
         await using var reader = await command.ExecuteReaderAsync();
@@ -102,7 +102,8 @@ public class ComponentRepository : IComponentRepository
         await connection.OpenAsync();
 
         var sql = new StringBuilder(@"
-            SELECT DISTINCT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id
+            SELECT DISTINCT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
+                c.price_min, c.price_max, c.product_url
             FROM components c
             LEFT JOIN cpus cpu ON c.id = cpu.component_id
             LEFT JOIN motherboards mb ON c.id = mb.component_id
@@ -194,7 +195,7 @@ public class ComponentRepository : IComponentRepository
         await connection.OpenAsync();
 
         var sql = new StringBuilder(
-            "SELECT id, name, price, brand, color, image_url, category_id FROM components WHERE name ILIKE @pattern ESCAPE '\\'");
+            "SELECT id, name, price, brand, color, image_url, category_id, price_min, price_max, product_url FROM components WHERE name ILIKE @pattern ESCAPE '\\'");
 
         await using var command = new NpgsqlCommand { Connection = connection };
         command.Parameters.AddWithValue("pattern", $"%{EscapeLike(query.Trim())}%");
@@ -207,6 +208,7 @@ public class ComponentRepository : IComponentRepository
 
         sql.Append(" ORDER BY id ASC LIMIT @limit");
         command.Parameters.AddWithValue("limit", SearchResultLimit);
+        command.CommandText = sql.ToString();
 
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())

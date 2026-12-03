@@ -1,5 +1,7 @@
-﻿using CoreMeld.BLL.Services;
+﻿using CoreMeld.BLL.DTO;
+using CoreMeld.BLL.Services;
 using CoreMeld.BLL.Tests.Fakes;
+using CoreMeld.DAL.InMemory;
 using CoreMeld.Domain.Enums;
 using CoreMeld.Domain.Models;
 using static CoreMeld.BLL.Tests.Fakes.TestComponents;
@@ -9,6 +11,20 @@ namespace CoreMeld.BLL.Tests.Services;
 public class ConfiguratorEngineFilterTests
 {
     private static ConfiguratorEngine CreateEngine() => EngineFactory.Create();
+
+    [Fact]
+    public async Task FilterCompatibleComponentsAsync_PlainComponentsFromDatabase_ReturnsTypedParts()
+    {
+        var engine = CreateEngine();
+        var cpu = (await new InMemoryCpuRepository().GetByFilterAsync()).First();
+        var build = new PCBuildDto(0m, 0, true, []);
+        // The SQL ComponentRepository returns the base class, not Cpu / Gpu / ...
+        var pool = new[] { new Component { Id = cpu.Id, CategoryId = (int)ComponentCategory.Cpu } };
+
+        var result = await engine.FilterCompatibleComponentsAsync(pool, build);
+
+        Assert.IsType<Cpu>(Assert.Single(result));
+    }
 
     [Fact]
     public void FilterCompatibleComponents_EmptyBuild_ReturnsWholePool()

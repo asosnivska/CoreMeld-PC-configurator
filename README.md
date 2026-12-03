@@ -30,10 +30,12 @@ A desktop application (.NET / WPF) designed for custom PC building, component va
    | 2 | `Migrations/002_add_case_board_limits.sql` | `cases.max_board_form_factor_id` |
    | 3 | `Migrations/002_add_has_wifi_to_motherboards.sql` | `motherboards.has_wifi` |
    | 4 | `Migrations/003_add_power_connectors.sql` | GPU / PSU power connector columns |
-   | 5 | `Seeds/001_seed_components.sql` | Reference data and first parts |
-   | 6 | `Seeds/002_seed_components.sql` | Main parts catalog |
-   | 7 | `Seeds/003_fix_seed_integrity.sql` | Fixes the id 5 conflict, cooler sockets, AM4 CPU |
-   | 8 | `Seeds/004_fill_power_and_board_limits.sql` | Power connectors and case board limits |
+   | 5 | `Migrations/004_add_price_range_and_product_url.sql` | `components.price_min`, `price_max`, `product_url` |
+   | 6 | `Seeds/001_seed_components.sql` | Reference data and first parts |
+   | 7 | `Seeds/002_seed_components.sql` | Main parts catalog |
+   | 8 | `Seeds/003_fix_seed_integrity.sql` | Fixes the id 5 conflict, cooler sockets, AM4 CPU |
+   | 9 | `Seeds/004_fill_power_and_board_limits.sql` | Power connectors and case board limits |
+   | 10 | `Seeds/005_fill_price_ranges.sql` | Initial price range (min = max = price) |
 
    Every script is safe to run again, so on an existing database just run the ones you do not have yet.
    Fix scripts are always added as new files: an existing database never has to be dropped.

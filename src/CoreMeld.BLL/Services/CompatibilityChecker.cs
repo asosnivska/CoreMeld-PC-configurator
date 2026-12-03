@@ -68,6 +68,6 @@ public class CompatibilityChecker: ICompatibilityChecker
         ArgumentNullException.ThrowIfNull(cpu);
         ArgumentNullException.ThrowIfNull(cooler);
 
-        return cpu.SocketId == cooler.SocketId && cooler.TdpRatingWatts >= cpu.TdpWatts;
+        return cooler.SupportsSocket(cpu.SocketId) && cooler.TdpRatingWatts >= cpu.TdpWatts;
     }
 }

@@ -12,7 +12,8 @@ public class RamRepository : IRamRepository
 
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
-               r.memory_type, r.capacity_gb, r.module_count, r.frequency_mhz
+               r.memory_type, r.capacity_gb, r.module_count, r.frequency_mhz,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN ram_modules r ON c.id = r.component_id";
 
