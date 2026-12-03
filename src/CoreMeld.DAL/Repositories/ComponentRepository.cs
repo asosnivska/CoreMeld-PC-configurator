@@ -208,6 +208,7 @@ public class ComponentRepository : IComponentRepository
 
         sql.Append(" ORDER BY id ASC LIMIT @limit");
         command.Parameters.AddWithValue("limit", SearchResultLimit);
+        command.CommandText = sql.ToString();
 
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())
