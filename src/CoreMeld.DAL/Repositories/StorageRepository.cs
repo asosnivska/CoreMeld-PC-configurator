@@ -11,7 +11,8 @@ public class StorageRepository : IStorageRepository
 
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
-               s.drive_type, s.capacity_gb, s.interface
+               s.drive_type, s.capacity_gb, s.interface,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN storage_drives s ON c.id = s.component_id";
 

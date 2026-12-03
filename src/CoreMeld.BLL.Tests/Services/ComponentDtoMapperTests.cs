@@ -23,6 +23,18 @@ public class ComponentDtoMapperTests
     };
 
     [Fact]
+    public void ToDto_PriceRangeAndProductUrl_AreCopied()
+    {
+        var cpu = new Cpu { Id = 1, Price = 100m, PriceMin = 90m, PriceMax = 120m, ProductUrl = "https://example.com/cpu" };
+
+        var dto = ComponentDtoMapper.ToDto(cpu);
+
+        Assert.Equal(90m, dto.PriceMin);
+        Assert.Equal(120m, dto.PriceMax);
+        Assert.Equal("https://example.com/cpu", dto.ProductUrl);
+    }
+
+    [Fact]
     public void ToDto_NullComponent_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => ComponentDtoMapper.ToDto(null!));

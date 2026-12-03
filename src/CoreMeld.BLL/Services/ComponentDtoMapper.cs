@@ -38,7 +38,10 @@ public static class ComponentDtoMapper
             component.Brand,
             component.Price,
             string.IsNullOrEmpty(component.ImageUrl) ? null : component.ImageUrl,
-            all);
+            all,
+            component.PriceMin,
+            component.PriceMax,
+            string.IsNullOrWhiteSpace(component.ProductUrl) ? null : component.ProductUrl);
     }
 
     private static IReadOnlyList<CharacteristicDto> CpuCharacteristics(Cpu cpu)
