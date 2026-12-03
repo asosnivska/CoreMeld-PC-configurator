@@ -304,7 +304,7 @@ public class PartSelectorViewModel : ViewModelBase
         Items = ordered.ToList();
         ErrorMessage = null;
 
-        if (Items.Count > 0 && Items.All(i => i.IsCurrent) && _pool.Any(i => !i.IsCurrent))
+        if (Items.All(i => i.IsCurrent) && _pool.Any(i => !i.IsCurrent))
             ErrorMessage = "За обраними фільтрами нічого не знайдено";
     }
 
