@@ -315,6 +315,46 @@ public class ConfiguratorEngine:IConfiguratorEngine
             .ToList();
     }
 
+    /// <summary>
+    /// IComponentRepository returns plain Component objects on the real database, but the
+    /// compatibility checks need Cpu, Gpu and so on. Plain items are replaced by the typed
+    /// ones with the same id (one query per category), keeping the order of the pool.
+    /// Items that have no details in their category table are dropped.
+    /// </summary>
+    private async Task<IReadOnlyList<Component>> ToTypedComponentsAsync(IEnumerable<Component> pool)
+    {
+        var items = pool.ToList();
+        var typed = new Dictionary<int, Component>();
+
+        foreach (var categoryId in items.Where(IsPlain).Select(c => c.CategoryId).Distinct())
+        {
+            IEnumerable<Component> loaded = (ComponentCategory)categoryId switch
+            {
+                ComponentCategory.Cpu => await _cpuRepository.GetByFilterAsync(),
+                ComponentCategory.Motherboard => await _motherboardRepository.GetByFilterAsync(),
+                ComponentCategory.Gpu => await _gpuRepository.GetByFilterAsync(),
+                ComponentCategory.Ram => await _ramRepository.GetByFilterAsync(),
+                ComponentCategory.Storage => await _storageRepository.GetByFilterAsync(),
+                ComponentCategory.CpuCooler => await _coolerRepository.GetByFilterAsync(),
+                ComponentCategory.Case => await _caseRepository.GetByFilterAsync(),
+                ComponentCategory.PowerSupply => await _powerSupplyRepository.GetByFilterAsync(),
+                _ => throw new ArgumentException($"Непідтримувана категорія: {categoryId}.", nameof(pool))
+            };
+
+            foreach (var component in loaded)
+            {
+                typed[component.Id] = component;
+            }
+        }
+
+        return items
+            .Select(c => IsPlain(c) ? typed.GetValueOrDefault(c.Id) : c)
+            .OfType<Component>()
+            .ToList();
+
+        static bool IsPlain(Component component) => component.GetType() == typeof(Component);
+    }
+
     private static InvalidOperationException NotFound(ComponentDto item)
         => new($"Деталь {item.Id} категорії {item.Category} не знайдена.");
      private async Task<PCBuild> RestoreBuildAsync(PCBuildDto dto)
@@ -371,7 +411,7 @@ public class ConfiguratorEngine:IConfiguratorEngine
 
         var build = await RestoreBuildAsync(currentBuild);
 
-        return FilterCompatibleComponents(pool, build);
+        return FilterCompatibleComponents(await ToTypedComponentsAsync(pool), build);
     }
 
     public async Task<PCBuildDto> ReplaceComponentAsync(
