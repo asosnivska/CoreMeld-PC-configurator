@@ -49,6 +49,9 @@ A desktop application (.NET / WPF) designed for custom PC building, component va
    ```
    In pgAdmin open each file in the Query Tool and run it in the same order.
 
+For the application itself use the restricted database role, not the owner account:
+see [docs/security.md](docs/security.md#setting-up-the-restricted-role).
+
 ### 3. Environment Configuration
 
 1. Copy `src/.env.example` to `src/.env`:
