@@ -11,7 +11,8 @@ public class CpuRepository : ICpuRepository
 
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
-               cpu.socket_id, cpu.cores, cpu.threads, cpu.base_clock, cpu.boost_clock, cpu.tdp_watts, cpu.has_integrated_gpu
+               cpu.socket_id, cpu.cores, cpu.threads, cpu.base_clock, cpu.boost_clock, cpu.tdp_watts, cpu.has_integrated_gpu,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN cpus cpu ON c.id = cpu.component_id";
 

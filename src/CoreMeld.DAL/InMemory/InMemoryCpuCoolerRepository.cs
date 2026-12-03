@@ -22,7 +22,7 @@ public class InMemoryCpuCoolerRepository : ICpuCoolerRepository
     {
         var query = InMemoryCatalog.CpuCoolers.AsEnumerable();
 
-        if (socketId.HasValue) query = query.Where(c => c.SocketId == socketId.Value);
+        if (socketId.HasValue) query = query.Where(c => c.SupportsSocket(socketId.Value));
         if (minTdpRatingWatts.HasValue) query = query.Where(c => c.TdpRatingWatts >= minTdpRatingWatts.Value);
         if (maxHeightMm.HasValue) query = query.Where(c => c.HeightMm <= maxHeightMm.Value);
         if (maxNoiseLevelDb.HasValue) query = query.Where(c => c.NoiseLevelDb <= maxNoiseLevelDb.Value);

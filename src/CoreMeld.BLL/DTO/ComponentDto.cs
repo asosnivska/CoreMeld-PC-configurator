@@ -10,5 +10,8 @@ public record ComponentDto(
         string Brand,
         decimal Price,
         string? ImageUrl,
-        IReadOnlyList<CharacteristicDto> Characteristics
+        IReadOnlyList<CharacteristicDto> Characteristics,
+        decimal? PriceMin = null,
+        decimal? PriceMax = null,
+        string? ProductUrl = null
     );

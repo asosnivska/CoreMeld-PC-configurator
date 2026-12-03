@@ -13,7 +13,8 @@ public class GpuRepository : IGpuRepository
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
                g.vram_gb, g.memory_type, g.tdp_watts, g.length_mm, g.recommended_psu_watts,
-               g.power_connector_type, g.power_connector_count
+               g.power_connector_type, g.power_connector_count,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN gpus g ON c.id = g.component_id";
 
