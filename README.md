@@ -31,11 +31,12 @@ A desktop application (.NET / WPF) designed for custom PC building, component va
    | 3 | `Migrations/002_add_has_wifi_to_motherboards.sql` | `motherboards.has_wifi` |
    | 4 | `Migrations/003_add_power_connectors.sql` | GPU / PSU power connector columns |
    | 5 | `Migrations/004_add_price_range_and_product_url.sql` | `components.price_min`, `price_max`, `product_url` |
-   | 6 | `Seeds/001_seed_components.sql` | Reference data and first parts |
-   | 7 | `Seeds/002_seed_components.sql` | Main parts catalog |
-   | 8 | `Seeds/003_fix_seed_integrity.sql` | Fixes the id 5 conflict, cooler sockets, AM4 CPU |
-   | 9 | `Seeds/004_fill_power_and_board_limits.sql` | Power connectors and case board limits |
-   | 10 | `Seeds/005_fill_price_ranges.sql` | Initial price range (min = max = price) |
+   | 6 | `Migrations/005_add_app_logs.sql` | Application log table |
+   | 7 | `Seeds/001_seed_components.sql` | Reference data and first parts |
+   | 8 | `Seeds/002_seed_components.sql` | Main parts catalog |
+   | 9 | `Seeds/003_fix_seed_integrity.sql` | Fixes the id 5 conflict, cooler sockets, AM4 CPU |
+   | 10 | `Seeds/004_fill_power_and_board_limits.sql` | Power connectors and case board limits |
+   | 11 | `Seeds/005_fill_price_ranges.sql` | Initial price range (min = max = price) |
 
    Every script is safe to run again, so on an existing database just run the ones you do not have yet.
    Fix scripts are always added as new files: an existing database never has to be dropped.
@@ -68,6 +69,15 @@ dotnet test CoreMeld.PcConfigurator.sln
 dotnet run --project src/CoreMeld.UI.Desktop
 ```
 
-On start with `USE_FAKE_DATA=false` the app shows a message with the number of parts read from the database.
+### 5. Logs
+
+Warnings, errors and crashes are written to the `app_logs` table. Every entry is first queued in
+`%LOCALAPPDATA%\CoreMeld\logs\errors.log`, so nothing is lost without a connection: queued entries
+are sent at the next opportunity. The file is limited to 5 MB (the oldest entries are dropped).
+In demo mode entries stay in the file. Passwords and the user profile path are removed before writing.
+
+```sql
+SELECT created_at, level, message, exception_type, last_action FROM app_logs ORDER BY created_at DESC LIMIT 20;
+```
 
 See [docs/clean-install.md](docs/clean-install.md) for the clean install checklist and known problems.
