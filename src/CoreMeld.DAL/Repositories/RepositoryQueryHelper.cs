@@ -15,6 +15,14 @@ internal static class RepositoryQueryHelper
         component.Color = reader.IsDBNull(4) ? string.Empty : reader.GetString(4);
         component.ImageUrl = reader.IsDBNull(5) ? string.Empty : reader.GetString(5);
         component.CategoryId = reader.GetInt32(6);
+
+        // Read by name: these columns come last, after the category-specific ones.
+        var priceMin = reader.GetOrdinal("price_min");
+        var priceMax = reader.GetOrdinal("price_max");
+        var productUrl = reader.GetOrdinal("product_url");
+        component.PriceMin = reader.IsDBNull(priceMin) ? null : reader.GetDecimal(priceMin);
+        component.PriceMax = reader.IsDBNull(priceMax) ? null : reader.GetDecimal(priceMax);
+        component.ProductUrl = reader.IsDBNull(productUrl) ? null : reader.GetString(productUrl);
     }
 
     public static void ApplyCommonFilters(
