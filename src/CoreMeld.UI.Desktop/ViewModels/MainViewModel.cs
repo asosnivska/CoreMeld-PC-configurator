@@ -3,12 +3,12 @@ using CoreMeld.BLL.Services;
 using CoreMeld.Domain.Enums;
 using CoreMeld.Domain.Interfaces.Repositories;
 using CoreMeld.Domain.Models;
+using System.Windows;
 
 namespace CoreMeld.UI.Desktop.ViewModels;
 
 public class MainViewModel : ViewModelBase
 {
-    //private const bool PreviewResultScreen = true;
     private const bool PreviewResultScreen = false;
     private readonly StartViewModel _startViewModel;
     private ViewModelBase _currentViewModel;
@@ -55,7 +55,10 @@ public class MainViewModel : ViewModelBase
             _currentBuild,
             category,
             newBuild => ShowResult(newBuild, _currentBudget),
-            () => CurrentViewModel = resultViewModel);
+            () => CurrentViewModel = resultViewModel,
+            _currentBudget,
+            text => MessageBox.Show(text, "Перевищення бюджету",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
     }
 
     private static PCBuildDto SampleBuild() => new(

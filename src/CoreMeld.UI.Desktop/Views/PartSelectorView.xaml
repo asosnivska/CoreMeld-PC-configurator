@@ -132,12 +132,47 @@
             </Setter>
         </Style>
 
+        <Style x:Key="SidebarToggle" TargetType="Button">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="6,4,6,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="ToolTip" Value="Згорнути фільтри"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="6" Background="Transparent">
+                            <Path x:Name="Arrow" Data="M 7 0 L 1 6 L 7 12" Stroke="Black" StrokeThickness="2"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#E3F4FB"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                <Setter TargetName="Arrow" Property="Data" Value="M 1 0 L 7 6 L 1 12"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                    <Setter Property="ToolTip" Value="Показати фільтри"/>
+                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="ChevronToggle" TargetType="ToggleButton">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
@@ -203,18 +238,47 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="270"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,1,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="270"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                <Setter Property="Width" Value="44"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Button Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="1" VerticalAlignment="Top" Style="{StaticResource SidebarToggle}" Command="{Binding ToggleSidebarCommand}"/>
+
+                <ScrollViewer Grid.Row="0" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
                     <StackPanel Margin="10,0,24,24">
 
                         <TextBox Text="Ціна:" Style="{StaticResource FilterTitle}"/>
                         <StackPanel Orientation="Horizontal" Margin="10,8,0,0">
-                            <TextBox Style="{StaticResource FilterBox}" Tag="від" Width="76"/>
-                            <TextBox Style="{StaticResource FilterBox}" Tag="до" Width="78" Margin="10,0"/>
+                            <TextBox Style="{StaticResource FilterBox}" Tag="від" Width="76"
+                                     Text="{Binding PriceFrom, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Style="{StaticResource FilterBox}" Tag="до" Width="78" Margin="10,0"
+                                     Text="{Binding PriceTo, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBox Text="UAH" Style="{StaticResource SelectableText}" FontSize="12"
                                      FontWeight="Medium" Foreground="#AEAEAE" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -222,36 +286,68 @@
                         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                             <TextBox Text="Сортування:" Style="{StaticResource FilterTitle}"
                                      VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox Style="{StaticResource SortCombo}">
+                            <ComboBox Style="{StaticResource SortCombo}" SelectedIndex="{Binding SelectedSortIndex}">
                                 <ComboBoxItem Content="від дешевих"/>
                                 <ComboBoxItem Content="від дорожчих"/>
                             </ComboBox>
                         </StackPanel>
 
                         <Button Content="Застосувати" Style="{StaticResource ApplyButton}"
+                                Command="{Binding ApplyCommand}"
                                 HorizontalAlignment="Center" Margin="0,16,0,4"/>
 
-                        <TextBox Text="Виробники:" Style="{StaticResource FilterTitle}"/>
-                        <CheckBox Content="ASRock (4)" Style="{StaticResource FilterCheck}"/>
-                        <CheckBox Content="Asus (14)" Style="{StaticResource FilterCheck}"/>
-                        <CheckBox Content="GigaByte (9)" Style="{StaticResource FilterCheck}"/>
+                        <StackPanel Visibility="{Binding HasManufacturers, Converter={StaticResource BoolToVisibility}}">
+                            <TextBox Text="Виробники:" Style="{StaticResource FilterTitle}"/>
+                            <ItemsControl ItemsSource="{Binding Manufacturers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsChecked}"
+                                                  Style="{StaticResource FilterCheck}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
-                        <TextBox Text="Сокет:" Style="{StaticResource FilterTitle}"/>
-                        <CheckBox Content="s-1700 (27)" Style="{StaticResource FilterCheck}" Foreground="#AEAEAE"/>
-                        <CheckBox Content="вбудований CPU (2)" Style="{StaticResource FilterCheck}" Foreground="#AEAEAE"/>
-                        <CheckBox Content="s-AM4 (31)" Style="{StaticResource FilterCheck}"/>
+                        <StackPanel Visibility="{Binding HasSockets, Converter={StaticResource BoolToVisibility}}">
+                            <TextBox Text="Сокет:" Style="{StaticResource FilterTitle}"/>
+                            <ItemsControl ItemsSource="{Binding Sockets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsChecked}"
+                                                  Style="{StaticResource FilterCheck}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
-                        <TextBox Text="Чіпсет:" Style="{StaticResource FilterTitle}"/>
-                        <CheckBox Content="Intel Z890" Style="{StaticResource FilterCheck}"/>
-                        <CheckBox Content="Intel Z790" Style="{StaticResource FilterCheck}"/>
-                        <CheckBox Content="Intel W680" Style="{StaticResource FilterCheck}"/>
+                        <StackPanel Visibility="{Binding HasChipsets, Converter={StaticResource BoolToVisibility}}">
+                            <TextBox Text="Чіпсет:" Style="{StaticResource FilterTitle}"/>
+                            <ItemsControl ItemsSource="{Binding Chipsets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsChecked}"
+                                                  Style="{StaticResource FilterCheck}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
                     </StackPanel>
                 </ScrollViewer>
+                </Grid>
             </Border>
 
             <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Background="#EEFAFF">
-                <StackPanel Margin="10,10,30,30">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Style.Triggers>
+                            <Trigger Property="ComputedVerticalScrollBarVisibility" Value="Collapsed">
+                                <Setter Property="Padding" Value="0,0,17,0"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <StackPanel Margin="10,10,30,30" MaxWidth="1100">
 
                     <TextBox Text="Завантаження…" Style="{StaticResource SelectableText}"
                              Foreground="{StaticResource TextBrush}" Margin="10,18"
