@@ -48,7 +48,7 @@ namespace CoreMeld.UI.Desktop.Views
                 if (element is FrameworkElement { Tag: "BarSegment" or "PartRow" })
                     return true;
 
-                element = Parent(element);
+                element = GetParent(element);
             }
 
             return false;
@@ -61,7 +61,7 @@ namespace CoreMeld.UI.Desktop.Views
                 if (element is TextBox)
                     return true;
 
-                element = Parent(element);
+                element = GetParent(element);
             }
 
             return false;
@@ -74,13 +74,13 @@ namespace CoreMeld.UI.Desktop.Views
                 if (element is Button)
                     return true;
 
-                element = Parent(element);
+                element = GetParent(element);
             }
 
             return false;
         }
 
-        private static DependencyObject? Parent(DependencyObject element)
+        private static DependencyObject? GetParent(DependencyObject element)
             => element is Visual or Visual3D
                 ? VisualTreeHelper.GetParent(element)
                 : LogicalTreeHelper.GetParent(element);
