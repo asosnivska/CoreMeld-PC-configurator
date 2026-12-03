@@ -1,6 +1,8 @@
 using System.Data.Common;
 using System.Net.Sockets;
 using CoreMeld.BLL.Logging;
+using CoreMeld.DAL;
+using CoreMeld.Domain.Exceptions;
 using CoreMeld.Domain.Interfaces.Repositories;
 using CoreMeld.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -177,6 +179,17 @@ public sealed class LoggingTests : IDisposable
 
         Assert.Equal("%USERPROFILE%", LogSanitizer.Clean(profile, 100));
         Assert.Equal(5, LogSanitizer.Clean(new string('a', 50), 5).Length);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void EmptyConnectionString_GivesItsOwnMessage(string connectionString)
+    {
+        var exception = Assert.Throws<DatabaseNotConfiguredException>(
+            () => new DbConnectionManager(connectionString).CreateConnection());
+
+        Assert.Equal(ErrorMessages.NotConfigured, ErrorMessages.For(exception, "x"));
     }
 
     [Fact]

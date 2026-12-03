@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Net.Sockets;
+using CoreMeld.Domain.Exceptions;
 
 namespace CoreMeld.BLL.Logging;
 
@@ -7,6 +8,8 @@ namespace CoreMeld.BLL.Logging;
 public static class ErrorMessages
 {
     public const string NoConnection = "Немає зв'язку з базою даних. Перевірте інтернет і спробуйте ще раз";
+    public const string NotConfigured =
+        "Не налаштоване підключення до бази даних: заповніть DB_CONNECTION_STRING у файлі .env";
     public const string Database = "Помилка бази даних. Спробуйте пізніше";
     public const string BadCatalogData = "У каталозі деталей є помилка в даних. Ми записали її в журнал";
 
@@ -16,6 +19,8 @@ public static class ErrorMessages
         {
             switch (current)
             {
+                case DatabaseNotConfiguredException:
+                    return NotConfigured;
                 case SocketException or TimeoutException:
                     return NoConnection;
                 // Without SQLSTATE the server did not answer at all.
