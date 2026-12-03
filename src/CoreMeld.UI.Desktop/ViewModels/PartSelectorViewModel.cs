@@ -243,7 +243,7 @@ public class PartSelectorViewModel : ViewModelBase
     private void RebuildFilterOptions()
     {
         Manufacturers = BuildOptions(_pool.Select(i => i.Component.Brand), Manufacturers);
-        Sockets = BuildOptions(_pool.Select(i => GetSocket(i.Component)), Sockets);
+        Sockets = BuildOptions(_pool.SelectMany(i => GetSockets(i.Component)), Sockets);
         Chipsets = BuildOptions(_pool.Select(i => GetChipset(i.Component)), Chipsets);
     }
 
@@ -346,7 +346,7 @@ public class PartSelectorViewModel : ViewModelBase
         if (brands.Count > 0 && !brands.Contains(item.Component.Brand))
             return false;
 
-        if (sockets.Count > 0 && (GetSocket(item.Component) is not { } socket || !sockets.Contains(socket)))
+        if (sockets.Count > 0 && !GetSockets(item.Component).Any(sockets.Contains))
             return false;
 
         if (chipsets.Count > 0 && (GetChipset(item.Component) is not { } chipset || !chipsets.Contains(chipset)))
@@ -355,20 +355,19 @@ public class PartSelectorViewModel : ViewModelBase
         return true;
     }
 
-    private static string? GetSocket(Component component)
+    // A cooler fits several sockets, a CPU or a motherboard only one.
+    private static IEnumerable<string> GetSockets(Component component)
     {
-        int? id = component switch
+        IEnumerable<int> ids = component switch
         {
-            Cpu cpu => cpu.SocketId,
-            Motherboard board => board.SocketId,
-            CpuCooler cooler => cooler.SocketId,
-            _ => null
+            Cpu cpu => [cpu.SocketId],
+            Motherboard board => [board.SocketId],
+            CpuCooler { SocketIds.Count: > 0 } cooler => cooler.SocketIds,
+            CpuCooler cooler => [cooler.SocketId],
+            _ => []
         };
 
-        if (id is null)
-            return null;
-
-        return SocketNames.TryGetValue(id.Value, out var name) ? name : $"Сокет {id.Value}";
+        return ids.Select(id => SocketNames.TryGetValue(id, out var name) ? name : $"Сокет {id}");
     }
 
     private static string? GetChipset(Component component)
