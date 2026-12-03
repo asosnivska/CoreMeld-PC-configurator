@@ -12,7 +12,8 @@ public class PowerSupplyRepository : IPowerSupplyRepository
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
                ps.form_factor_id, ps.wattage, ps.efficiency_rating,
-               ps.pcie_8pin_count, ps.has_12vhpwr
+               ps.pcie_8pin_count, ps.has_12vhpwr,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN power_supplies ps ON c.id = ps.component_id";
 

@@ -12,7 +12,8 @@ public class MotherboardRepository : IMotherboardRepository
 
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
-               mb.socket_id, mb.form_factor_id, mb.chipset, mb.memory_type, mb.memory_slots, mb.max_memory_gb, mb.has_wifi
+               mb.socket_id, mb.form_factor_id, mb.chipset, mb.memory_type, mb.memory_slots, mb.max_memory_gb, mb.has_wifi,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN motherboards mb ON c.id = mb.component_id";
 

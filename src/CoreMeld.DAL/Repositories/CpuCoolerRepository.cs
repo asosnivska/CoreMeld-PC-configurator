@@ -13,7 +13,8 @@ public class CpuCoolerRepository : ICpuCoolerRepository
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
                cc.fan_rpm, cc.noise_level_db, cc.height_mm, cc.tdp_rating_watts,
                COALESCE((SELECT socket_id FROM cpu_cooler_sockets ccs WHERE ccs.cooler_id = c.id ORDER BY ccs.socket_id LIMIT 1), 0) AS socket_id,
-               ARRAY(SELECT socket_id FROM cpu_cooler_sockets ccs WHERE ccs.cooler_id = c.id ORDER BY ccs.socket_id) AS socket_ids
+               ARRAY(SELECT socket_id FROM cpu_cooler_sockets ccs WHERE ccs.cooler_id = c.id ORDER BY ccs.socket_id) AS socket_ids,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN cpu_coolers cc ON c.id = cc.component_id";
 
