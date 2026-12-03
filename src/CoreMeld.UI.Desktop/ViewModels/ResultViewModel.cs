@@ -1,9 +1,12 @@
 ﻿using CoreMeld.BLL.DTO;
+using CoreMeld.BLL.Services;
 using CoreMeld.Domain.Enums;
 using CoreMeld.Domain.Models;
 using CoreMeld.UI.Desktop.Commands;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace CoreMeld.UI.Desktop.ViewModels;
 
@@ -13,6 +16,10 @@ public class ResultViewModel : ViewModelBase
     private const string UnusedColor = "#E3E3E3";
 
     private static readonly CultureInfo Ua = new("uk-UA");
+
+    private readonly DispatcherTimer _copyTimer;
+    private bool _isCopyNotificationVisible;
+    private string _copyNotificationText = string.Empty;
 
     public ResultViewModel(
         PCBuildDto build,
@@ -31,6 +38,15 @@ public class ResultViewModel : ViewModelBase
         BudgetSegments = BuildSegments(Items, budget);
 
 
+        _copyTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _copyTimer.Tick += (_, _) =>
+        {
+            _copyTimer.Stop();
+            IsCopyNotificationVisible = false;
+        };
+
+        CopyCommand = new RelayCommand(_ => CopyToClipboard());
+
         BackCommand = new RelayCommand(_ => onBack());
         ReplaceCommand = new RelayCommand(
             parameter =>
@@ -47,6 +63,8 @@ public class ResultViewModel : ViewModelBase
 
                 foreach (var item in Items)
                     item.IsHighlighted = item.Category == category && !item.IsHighlighted;
+
+                SyncSegments();
             });
     }
 
@@ -61,6 +79,68 @@ public class ResultViewModel : ViewModelBase
     public RelayCommand BackCommand { get; }
     public RelayCommand ReplaceCommand { get; }
     public RelayCommand HighlightCommand { get; }
+    public RelayCommand CopyCommand { get; }
+
+    public bool IsCopyNotificationVisible
+    {
+        get => _isCopyNotificationVisible;
+        private set => SetProperty(ref _isCopyNotificationVisible, value);
+    }
+
+    public string CopyNotificationText
+    {
+        get => _copyNotificationText;
+        private set => SetProperty(ref _copyNotificationText, value);
+    }
+
+    private void CopyToClipboard()
+    {
+        var lines = Items
+            .Select(i => new BuildTextLineDto(i.CategoryName, i.Name, i.Price))
+            .ToList();
+
+        var text = BuildTextFormatter.Format(lines, TotalPrice, Budget);
+
+        try
+        {
+            Clipboard.SetDataObject(text, true);
+            CopyNotificationText = "Текст скопійовано!";
+        }
+        catch (ExternalException)
+        {
+            CopyNotificationText = "Не вдалося скопіювати";
+        }
+
+        IsCopyNotificationVisible = true;
+        _copyTimer.Stop();
+        _copyTimer.Start();
+    }
+
+    public void ClearHighlight()
+    {
+        foreach (var item in Items)
+            item.IsHighlighted = false;
+
+        SyncSegments();
+    }
+
+    private void SyncSegments()
+    {
+        foreach (var segment in BudgetSegments)
+        {
+            segment.IsHighlighted = segment.Category is { } category
+                && Items.Any(i => i.IsHighlighted && i.Category == category);
+        }
+    }
+
+    private static string BuildTip(ResultItemViewModel item, decimal budget)
+    {
+        var tip = $"{item.CategoryName}\n{item.Price.ToString("N0", Ua)} грн ({Percent(item.Price, budget)}% бюджету)";
+        return string.IsNullOrWhiteSpace(item.Name) ? tip : $"{tip}\n{item.Name}";
+    }
+
+    private static string Percent(decimal value, decimal budget)
+        => budget <= 0 ? "0" : Math.Round(value / budget * 100, 1).ToString("0.#", Ua);
 
     private static List<BudgetSegmentViewModel> BuildSegments(
         IReadOnlyList<ResultItemViewModel> items, decimal budget)
@@ -74,7 +154,7 @@ public class ResultViewModel : ViewModelBase
             .Select(i => (Category: (ComponentCategory?)i.Category,
                           Color: i.Color,
                           Width: (double)(i.Price / scale) * BarInnerWidth,
-                          Tip: $"{i.CategoryName}: {i.Name}, {i.PriceText}"))
+                          Tip: BuildTip(i, budget)))
             .ToList();
 
         var unused = budget - total;
@@ -82,7 +162,7 @@ public class ResultViewModel : ViewModelBase
         {
             parts.Add((null, UnusedColor,
                 (double)(unused / scale) * BarInnerWidth,
-                $"Невикористаний бюджет: {unused.ToString("N0", Ua)} грн"));
+                $"Невикористаний бюджет\n{unused.ToString("N0", Ua)} грн ({Percent(unused, budget)}% бюджету)"));
         }
 
         parts = parts.Where(p => p.Width > 0).ToList();

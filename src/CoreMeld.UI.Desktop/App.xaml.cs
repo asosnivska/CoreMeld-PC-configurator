@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace CoreMeld.UI.Desktop;
 
@@ -18,6 +20,11 @@ public partial class App : Application
 
     public App()
     {
+        EventManager.RegisterClassHandler(
+            typeof(TextBox),
+            UIElement.PreviewMouseLeftButtonDownEvent,
+            new MouseButtonEventHandler(OnTextBoxPreviewMouseDown));
+
         var services = new ServiceCollection();
 
         var envPath = FindEnvFile();
@@ -35,6 +42,15 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
 
         _serviceProvider = services.BuildServiceProvider();
+    }
+
+    private static void OnTextBoxPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 3 && sender is TextBox { IsReadOnly: true } textBox)
+        {
+            textBox.SelectAll();
+            e.Handled = true;
+        }
     }
 
     protected override async void OnStartup(StartupEventArgs e)
