@@ -11,7 +11,8 @@ public class PCCaseRepository : IPCCaseRepository
 
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
-               cs.max_gpu_length_mm, cs.max_cpu_cooler_height_mm, cs.max_board_form_factor_id
+               cs.max_gpu_length_mm, cs.max_cpu_cooler_height_mm, cs.max_board_form_factor_id,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN cases cs ON c.id = cs.component_id";
 

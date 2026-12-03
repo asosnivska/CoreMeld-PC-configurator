@@ -295,6 +295,26 @@ public class CompatibilityCheckerTests
     }
     
     [Fact]
+    public void IsCoolerCompatible_CpuSocketAmongSeveralSupported_ReturnsTrue()
+    {
+        var checker = new CompatibilityChecker();
+        var cooler = CreateCooler(socketId: 1);
+        cooler.SocketIds = [1, 2, 3];
+
+        Assert.True(checker.IsCoolerCompatible(CreateCpu(socketId: 2), cooler));
+    }
+
+    [Fact]
+    public void IsCoolerCompatible_CpuSocketNotSupported_ReturnsFalse()
+    {
+        var checker = new CompatibilityChecker();
+        var cooler = CreateCooler(socketId: 1);
+        cooler.SocketIds = [1, 3];
+
+        Assert.False(checker.IsCoolerCompatible(CreateCpu(socketId: 2), cooler));
+    }
+
+    [Fact]
     public void IsCoolerCompatible_SameSocketAndEnoughTdp_ReturnsTrue()
     {
         var checker = CreateChecker();

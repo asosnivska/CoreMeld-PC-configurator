@@ -12,7 +12,9 @@ public class CpuCoolerRepository : ICpuCoolerRepository
     private const string BaseSelect = @"
         SELECT c.id, c.name, c.price, c.brand, c.color, c.image_url, c.category_id,
                cc.fan_rpm, cc.noise_level_db, cc.height_mm, cc.tdp_rating_watts,
-               COALESCE((SELECT socket_id FROM cpu_cooler_sockets ccs WHERE ccs.cooler_id = c.id ORDER BY ccs.socket_id LIMIT 1), 0) AS socket_id
+               COALESCE((SELECT socket_id FROM cpu_cooler_sockets ccs WHERE ccs.cooler_id = c.id ORDER BY ccs.socket_id LIMIT 1), 0) AS socket_id,
+               ARRAY(SELECT socket_id FROM cpu_cooler_sockets ccs WHERE ccs.cooler_id = c.id ORDER BY ccs.socket_id) AS socket_ids,
+               c.price_min, c.price_max, c.product_url
         FROM components c
         JOIN cpu_coolers cc ON c.id = cc.component_id";
 
@@ -111,6 +113,7 @@ public class CpuCoolerRepository : ICpuCoolerRepository
         cooler.TdpRatingWatts = reader.GetInt32(10);
         var dbSocketId = reader.IsDBNull(11) ? 0 : reader.GetInt32(11);
         cooler.SocketId = preferredSocketId ?? dbSocketId;
+        cooler.SocketIds = reader.GetFieldValue<int[]>(12);
         return cooler;
     }
 }
