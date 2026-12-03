@@ -1,18 +1,20 @@
 ﻿using System.Globalization;
-using System.Diagnostics;
 using CoreMeld.BLL.DTO;
 using CoreMeld.BLL.Exceptions;
+using CoreMeld.BLL.Logging;
 using CoreMeld.BLL.Services;
 using CoreMeld.BLL.Validation;
 using CoreMeld.Domain.Enums;
 using CoreMeld.Domain.Models;
 using CoreMeld.UI.Desktop.Commands;
+using Microsoft.Extensions.Logging;
 
 namespace CoreMeld.UI.Desktop.ViewModels;
 
 public class StartViewModel : ViewModelBase
 {
     private static readonly CultureInfo Ua = new("uk-UA");
+    private static ILogger Logger => AppLog.For<StartViewModel>();
 
     private static readonly string BudgetRangeMessage =
         $"Введіть суму від {BuildRequestLimits.MinBudget.ToString("N0", Ua)} до {BuildRequestLimits.MaxBudget.ToString("N0", Ua)} грн";
@@ -268,6 +270,8 @@ public class StartViewModel : ViewModelBase
             RequestedRamGb: SelectedRam.Value,
             RequestedStorageGb: SelectedStorageCapacity.Value);
 
+        UserActions.Record(
+            $"Підбір збірки: категорія={SelectedCategory.Value}, задач={tasks.Count}, бюджет={budget}");
         IsBusy = true;
         try
         {
@@ -282,18 +286,18 @@ public class StartViewModel : ViewModelBase
         }
         catch (InvalidOperationException ex)
         {
-            Debug.WriteLine(ex);
-            ErrorMessage = "Не вдалося підібрати збірку";
+            Logger.LogWarning(ex, "Build was not found");
+            ErrorMessage = ErrorMessages.For(ex, "Не вдалося підібрати збірку");
         }
         catch (ArgumentException ex)
         {
-            Debug.WriteLine(ex);
+            Logger.LogWarning(ex, "Build request was rejected");
             ErrorMessage = "Перевірте введені дані й спробуйте ще раз";
         }
         catch (Exception ex)
         {
-            Debug.WriteLine(ex);
-            ErrorMessage = "Щось пішло не так. Спробуйте ще раз";
+            Logger.LogError(ex, "Build generation failed");
+            ErrorMessage = ErrorMessages.For(ex, "Щось пішло не так. Спробуйте ще раз");
         }
         finally
         {
