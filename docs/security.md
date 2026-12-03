@@ -23,6 +23,10 @@ needs configuration on the server or the machine, **accepted** = known risk, lef
 
 ## Setting up the restricted role
 
+**Requires PostgreSQL 15 or newer.** On older versions every role may create tables in the
+`public` schema, so `coremeld_app` would not be read-only. There, additionally run
+`REVOKE CREATE ON SCHEMA public FROM PUBLIC;` as the database owner.
+
 1. Run all migrations, then `src/CoreMeld.DAL/Scripts/Security/001_app_role.sql` as the database owner.
 2. Set the password: `ALTER ROLE coremeld_app PASSWORD '<strong password>';`
 3. Put `Username=coremeld_app` and that password into `src/.env`.
