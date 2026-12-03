@@ -2,8 +2,10 @@
 using CoreMeld.Domain.Enums;
 namespace CoreMeld.UI.Desktop.ViewModels;
 
-public class BudgetSegmentViewModel
+public class BudgetSegmentViewModel : ViewModelBase
 {
+    private bool _isHighlighted;
+
     public BudgetSegmentViewModel(
         ComponentCategory? category,
         string color,
@@ -23,4 +25,10 @@ public class BudgetSegmentViewModel
     public double Width { get; }
     public string ToolTipText { get; }
     public CornerRadius CornerRadius { get; }
+
+    public bool IsHighlighted
+    {
+        get => _isHighlighted;
+        set => SetProperty(ref _isHighlighted, value);
+    }
 }
