@@ -37,6 +37,7 @@ A desktop application (.NET / WPF) designed for custom PC building, component va
    | 9 | `Seeds/003_fix_seed_integrity.sql` | Fixes the id 5 conflict, cooler sockets, AM4 CPU |
    | 10 | `Seeds/004_fill_power_and_board_limits.sql` | Power connectors and case board limits |
    | 11 | `Seeds/005_fill_price_ranges.sql` | Initial price range (min = max = price) |
+   | 12 | `Seeds/006_fill_gpu_power_existing_db.sql` | GPU power data missing on upgraded databases |
 
    Every script is safe to run again, so on an existing database just run the ones you do not have yet.
    Fix scripts are always added as new files: an existing database never has to be dropped.
