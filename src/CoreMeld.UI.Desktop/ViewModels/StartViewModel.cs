@@ -27,7 +27,7 @@ public class StartViewModel : ViewModelBase
     private OptionItem<int?> _selectedStorageCapacity;
     private OptionItem<CoolingType?> _selectedCooling;
     private OptionItem<string?> _selectedColor;
-    private bool _requireWifi = false;
+    private bool _requireWifi = true;
     private OptionItem<int?> _selectedRam;
 
     private string? _errorMessage;
