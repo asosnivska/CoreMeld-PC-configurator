@@ -1,5 +1,7 @@
 # CoreMeld – PC Configurator
 
+[![CI](https://github.com/asosnivska/CoreMeld-PC-configurator/actions/workflows/CI.yml/badge.svg?branch=develop)](https://github.com/asosnivska/CoreMeld-PC-configurator/actions/workflows/CI.yml)
+
 A desktop application (.NET / WPF) designed for custom PC building, component validation, and compatibility verification.
 
 ## Architecture
